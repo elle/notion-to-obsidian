@@ -22,6 +22,10 @@ module NotionToObsidian
       blocks
     end
 
+    def page_blocks(page_id)
+      BlockWalker.new(method(:block_children)).walk(page_id)
+    end
+
     def pages_and_databases(&progress)
       all_objects(&progress).map { |obj| wrap(obj) }
     end

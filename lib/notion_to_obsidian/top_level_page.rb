@@ -8,11 +8,12 @@ module NotionToObsidian
     end
 
     def folder_name
-      if personal?
-        "#{PERSONAL_PREFIX}#{sanitized_title}"
-      else
-        sanitized_title
-      end
+      path_segment
+    end
+
+    def path_segment
+      return sanitized_title unless personal?
+      "#{PERSONAL_PREFIX}#{sanitized_title}"
     end
 
     def personal?

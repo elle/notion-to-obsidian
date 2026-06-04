@@ -31,6 +31,10 @@ module NotionToObsidian
       @data.dig("parent", "type")
     end
 
+    def path_segment
+      sanitized_title
+    end
+
     def title
       Array(title_segments).map { |t| t["plain_text"] }.join
     end
