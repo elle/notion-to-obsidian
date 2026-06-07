@@ -14,6 +14,18 @@ class VaultTest < Minitest::Test
     end
   end
 
+  def test_export_all_exports_databases_before_pages
+    Dir.mktmpdir do |root|
+      db = stub_database("db", title: "Recipes")
+      page = stub_page("p", title: "P")
+      client = stub_client("p" => [paragraph("hi")])
+      path_map = stub_path_map("db" => "Recipes", "p" => "P")
+      build_vault(root: root, client: client, path_map: path_map).export_all(pages: [page], databases: [db])
+      assert File.exist?(File.join(root, "Recipes.md"))
+      assert File.exist?(File.join(root, "P.md"))
+    end
+  end
+
   def test_export_all_writes_frontmatter_with_notion_id_and_url
     Dir.mktmpdir do |root|
       pages = [stub_page("abcdef", title: "P")]
@@ -36,6 +48,17 @@ class VaultTest < Minitest::Test
         progress << [done, total, errors]
       end
       assert_equal [[1, 3, 0], [2, 3, 0], [3, 3, 0]], progress
+    end
+  end
+
+  def test_export_database_writes_index_with_title_heading
+    Dir.mktmpdir do |root|
+      db = stub_database("db1", title: "Recipes")
+      path_map = stub_path_map("db1" => "Recipes")
+      path = build_vault(root: root, client: nil, path_map: path_map).export_database(db)
+      content = File.read(path)
+      assert_includes content, "notion_id: db1"
+      assert_includes content, "# Recipes"
     end
   end
 
@@ -108,6 +131,13 @@ class VaultTest < Minitest::Test
       result || []
     end
     client
+  end
+
+  def stub_database(id, title:)
+    db = Object.new
+    db.define_singleton_method(:id) { id }
+    db.define_singleton_method(:title) { title }
+    db
   end
 
   def stub_page(id, title:)

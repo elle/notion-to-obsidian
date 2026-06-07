@@ -40,6 +40,22 @@ class PathMapTest < Minitest::Test
     refute_nil map.lookup("a")
   end
 
+  def test_lookup_disambiguates_colliding_siblings_with_id_suffix
+    first = NotionToObsidian::TopLevelPage.new(page_data("Chats", id: "11111111aaaaaaaaaaaaaaaaaaaaaaaa"))
+    second = NotionToObsidian::TopLevelPage.new(page_data("Chats", id: "22222222bbbbbbbbbbbbbbbbbbbbbbbb"))
+    map = NotionToObsidian::PathMap.new([first, second])
+    assert_equal "Chats", map.lookup(first.id)
+    assert_equal "Chats-22222222", map.lookup(second.id)
+  end
+
+  def test_lookup_propagates_disambiguation_to_children
+    first = NotionToObsidian::TopLevelPage.new(page_data("Chats", id: "11111111aaaaaaaaaaaaaaaaaaaaaaaa"))
+    second = NotionToObsidian::TopLevelPage.new(page_data("Chats", id: "22222222bbbbbbbbbbbbbbbbbbbbbbbb"))
+    child_of_second = NotionToObsidian::ChildPage.new(child_page_data("Note", id: "child", parent: second.id))
+    map = NotionToObsidian::PathMap.new([first, second, child_of_second])
+    assert_equal "Chats-22222222/Note", map.lookup("child")
+  end
+
   private
 
   def child_page_data(title, id:, parent:)

@@ -16,6 +16,11 @@ class TopLevelPageTest < Minitest::Test
     assert_equal "a_b_c", page.folder_name
   end
 
+  def test_folder_name_strips_wikilink_breaking_brackets
+    page = NotionToObsidian::TopLevelPage.new(page_data("Coaching with [name]"), config: stub_config([]))
+    assert_equal "Coaching with _name_", page.folder_name
+  end
+
   def test_folder_name_strips_trailing_whitespace
     page = NotionToObsidian::TopLevelPage.new(page_data("Recipes "), config: stub_config([]))
     assert_equal "Recipes", page.folder_name

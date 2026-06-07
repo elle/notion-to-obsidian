@@ -7,8 +7,15 @@ module NotionToObsidian
       @renderer = renderer
     end
 
-    def export_all(pages:)
+    def export_all(pages:, databases: [])
       errors = []
+      databases.each do |db|
+        begin
+          export_database(db)
+        rescue => e
+          errors << { id: db.id, error: e.message }
+        end
+      end
       pages.each_with_index do |page, index|
         begin
           export_page(page)
@@ -18,6 +25,18 @@ module NotionToObsidian
         yield(index + 1, pages.size, errors.size) if block_given?
       end
       errors
+    end
+
+    def export_database(database)
+      relative = @path_map.lookup(database.id)
+      raise "no path resolved for #{database.id}" if relative.nil? || relative.empty?
+
+      full_path = File.join(@root, "#{relative}.md")
+      FileUtils.mkdir_p(File.dirname(full_path))
+
+      body = "# #{database.title}".strip
+      File.write(full_path, "#{frontmatter(database)}\n#{body}\n")
+      full_path
     end
 
     def export_page(page)
@@ -35,11 +54,11 @@ module NotionToObsidian
 
     private
 
-    def frontmatter(page)
+    def frontmatter(object)
       [
         "---",
-        "notion_id: #{page.id}",
-        "notion_url: https://www.notion.so/#{page.id.delete("-")}",
+        "notion_id: #{object.id}",
+        "notion_url: https://www.notion.so/#{object.id.delete("-")}",
         "---"
       ].join("\n")
     end

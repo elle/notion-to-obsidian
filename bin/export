@@ -31,10 +31,11 @@ renderer = NotionToObsidian::PageRenderer.new(path_map: path_map)
 vault = NotionToObsidian::Vault.new(root: vault_root, client: client, path_map: path_map, renderer: renderer)
 
 pages = objects.grep(NotionToObsidian::Page)
-warn "Exporting #{pages.size} pages to #{vault_root}/ ..."
+databases = objects.grep(NotionToObsidian::Database)
+warn "Exporting #{pages.size} pages and #{databases.size} databases to #{vault_root}/ ..."
 
 start = Time.now
-errors = vault.export_all(pages: pages) do |done, total, error_count|
+errors = vault.export_all(pages: pages, databases: databases) do |done, total, error_count|
   next unless (done % 25).zero? || done == total
   rate = done / (Time.now - start)
   eta = ((total - done) / rate).round

@@ -1,6 +1,6 @@
 module NotionToObsidian
   class Page
-    INVALID_FILENAME_CHARS = /[\/\\:*?"<>|]/.freeze
+    INVALID_FILENAME_CHARS = /[\/\\:*?"<>|\[\]]/.freeze
 
     def self.from_api(data, config: nil)
       case data.dig("parent", "type")
