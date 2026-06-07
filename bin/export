@@ -1,0 +1,49 @@
+#!/usr/bin/env ruby
+
+$LOAD_PATH.unshift File.expand_path("../lib", __dir__)
+
+require "dotenv"
+require "fileutils"
+require "notion_to_obsidian"
+
+Dotenv.load(".env.local", ".env")
+Notion.configure { |c| c.token = ENV.fetch("NOTION_API_TOKEN") }
+
+vault_root = ARGV[0]
+
+if vault_root.nil? || vault_root.empty?
+  warn "Usage: bin/export <vault_directory>"
+  exit 1
+end
+
+FileUtils.mkdir_p(vault_root)
+
+config = NotionToObsidian::Config.new
+client = NotionToObsidian::Client.new(config: config)
+
+warn "Building inventory..."
+objects = client.pages_and_databases { print "."; $stderr.flush }
+warn
+warn "  #{objects.size} objects indexed"
+
+path_map = NotionToObsidian::PathMap.new(objects)
+renderer = NotionToObsidian::PageRenderer.new(path_map: path_map)
+vault = NotionToObsidian::Vault.new(root: vault_root, client: client, path_map: path_map, renderer: renderer)
+
+pages = objects.grep(NotionToObsidian::Page)
+warn "Exporting #{pages.size} pages to #{vault_root}/ ..."
+
+start = Time.now
+errors = vault.export_all(pages: pages) do |done, total, error_count|
+  next unless (done % 25).zero? || done == total
+  rate = done / (Time.now - start)
+  eta = ((total - done) / rate).round
+  printf("\r  %d/%d pages  (%d errors, ~%ds left)", done, total, error_count, eta)
+  $stderr.flush
+end
+warn
+
+warn "Done in #{(Time.now - start).round}s"
+warn "Errors: #{errors.size}"
+errors.first(10).each { |e| warn "  #{e[:id]}: #{e[:error]}" }
+warn "  ... and #{errors.size - 10} more" if errors.size > 10

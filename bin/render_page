@@ -1,0 +1,31 @@
+#!/usr/bin/env ruby
+
+$LOAD_PATH.unshift File.expand_path("../lib", __dir__)
+
+require "dotenv"
+require "notion_to_obsidian"
+
+Dotenv.load(".env.local", ".env")
+Notion.configure { |c| c.token = ENV.fetch("NOTION_API_TOKEN") }
+
+page_id = ARGV[0]
+
+if page_id.nil? || page_id.empty?
+  warn "Usage: bin/render_page <page_id>"
+  exit 1
+end
+
+config = NotionToObsidian::Config.new
+client = NotionToObsidian::Client.new(config: config)
+
+warn "Building workspace inventory..."
+objects = client.pages_and_databases { warn "  fetched #{_1["results"].size} more" }
+path_map = NotionToObsidian::PathMap.new(objects)
+warn "  indexed #{objects.size} objects"
+
+warn "Fetching blocks for #{page_id}..."
+blocks = client.page_blocks(page_id)
+warn "  #{blocks.size} top-level blocks"
+
+renderer = NotionToObsidian::PageRenderer.new(path_map: path_map)
+puts renderer.render(blocks)
