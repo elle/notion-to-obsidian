@@ -14,7 +14,16 @@ module NotionToObsidian
       "link_to_page" => Blocks::LinkToPage,
       "child_page" => Blocks::ChildPage,
       "child_database" => Blocks::ChildDatabase,
-      "synced_block" => Blocks::SyncedBlock
+      "synced_block" => Blocks::SyncedBlock,
+      "table" => Blocks::Table,
+      "column_list" => Blocks::ColumnList,
+      "column" => Blocks::Column,
+      "bookmark" => Blocks::Bookmark,
+      "embed" => Blocks::Embed,
+      "link_preview" => Blocks::LinkPreview,
+      "table_of_contents" => Blocks::Noop,
+      "transcription" => Blocks::Noop,
+      "unsupported" => Blocks::Noop
     }.freeze
 
     def initialize(path_map: nil)

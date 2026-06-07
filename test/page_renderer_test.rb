@@ -2,8 +2,8 @@ require "test_helper"
 
 class PageRendererTest < Minitest::Test
   def test_render_emits_unsupported_placeholder_for_unknown_block_type
-    blocks = [{ "type" => "bookmark" }]
-    assert_equal "<!-- unsupported block: bookmark -->", NotionToObsidian::PageRenderer.new.render(blocks)
+    blocks = [{ "type" => "totally_made_up_type" }]
+    assert_equal "<!-- unsupported block: totally_made_up_type -->", NotionToObsidian::PageRenderer.new.render(blocks)
   end
 
   def test_render_groups_consecutive_list_items_into_one_list
