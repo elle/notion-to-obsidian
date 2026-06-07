@@ -22,9 +22,28 @@ class HeadingTest < Minitest::Test
     assert_equal "## **x**", NotionToObsidian::Blocks::Heading.new(block).to_markdown
   end
 
+  def test_to_markdown_renders_toggleable_heading_with_children_inlined
+    block = heading_block(1, "Section", toggleable: true)
+    block["children"] = [{ "type" => "paragraph" }]
+    renderer = ->(_children, depth:) { "body content" }
+    assert_equal "# Section\n\nbody content", NotionToObsidian::Blocks::Heading.new(block, child_renderer: renderer).to_markdown
+  end
+
+  def test_to_markdown_renders_toggleable_heading_without_children_as_plain_heading
+    block = heading_block(1, "Empty", toggleable: true)
+    assert_equal "# Empty", NotionToObsidian::Blocks::Heading.new(block).to_markdown
+  end
+
+  def test_to_markdown_ignores_children_on_non_toggleable_heading
+    block = heading_block(1, "Heading")
+    block["children"] = [{ "type" => "paragraph" }]
+    renderer = ->(_children, depth:) { "body" }
+    assert_equal "# Heading", NotionToObsidian::Blocks::Heading.new(block, child_renderer: renderer).to_markdown
+  end
+
   private
 
-  def heading_block(level, text, bold: false)
+  def heading_block(level, text, bold: false, toggleable: false)
     key = "heading_#{level}"
     {
       "type" => key,
@@ -38,7 +57,8 @@ class HeadingTest < Minitest::Test
           },
           "plain_text" => text,
           "href" => nil
-        }]
+        }],
+        "is_toggleable" => toggleable
       }
     }
   end
