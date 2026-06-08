@@ -1,10 +1,11 @@
 module NotionToObsidian
   module Blocks
     class Base
-      def initialize(block, path_map: nil, child_renderer: nil)
+      def initialize(block, path_map: nil, child_renderer: nil, asset_resolver: nil)
         @block = block
         @path_map = path_map
         @child_renderer = child_renderer
+        @asset_resolver = asset_resolver
       end
 
       private

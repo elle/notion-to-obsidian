@@ -27,7 +27,8 @@ warn
 warn "  #{objects.size} objects indexed"
 
 path_map = NotionToObsidian::PathMap.new(objects)
-renderer = NotionToObsidian::PageRenderer.new(path_map: path_map)
+asset_resolver = NotionToObsidian::AssetResolver.new(vault_root: vault_root)
+renderer = NotionToObsidian::PageRenderer.new(path_map: path_map, asset_resolver: asset_resolver)
 vault = NotionToObsidian::Vault.new(root: vault_root, client: client, path_map: path_map, renderer: renderer)
 
 pages = objects.grep(NotionToObsidian::Page)
@@ -45,6 +46,11 @@ end
 warn
 
 warn "Done in #{(Time.now - start).round}s"
-warn "Errors: #{errors.size}"
+warn "Page errors:  #{errors.size}"
 errors.first(10).each { |e| warn "  #{e[:id]}: #{e[:error]}" }
 warn "  ... and #{errors.size - 10} more" if errors.size > 10
+
+asset_errors = asset_resolver.errors
+warn "Asset errors: #{asset_errors.size}"
+asset_errors.first(10).each { |e| warn "  #{e[:block_id]} (#{e[:url]}): #{e[:error]}" }
+warn "  ... and #{asset_errors.size - 10} more" if asset_errors.size > 10

@@ -23,11 +23,16 @@ module NotionToObsidian
       "link_preview" => Blocks::LinkPreview,
       "table_of_contents" => Blocks::Noop,
       "transcription" => Blocks::Noop,
-      "unsupported" => Blocks::Noop
+      "unsupported" => Blocks::Noop,
+      "image" => Blocks::Image,
+      "file" => Blocks::File,
+      "video" => Blocks::Video,
+      "pdf" => Blocks::Pdf
     }.freeze
 
-    def initialize(path_map: nil)
+    def initialize(path_map: nil, asset_resolver: nil)
       @path_map = path_map
+      @asset_resolver = asset_resolver
     end
 
     def render(blocks, depth: 0)
@@ -48,7 +53,7 @@ module NotionToObsidian
     def render_block(block)
       klass = CONVERTERS[block["type"]]
       return "<!-- unsupported block: #{block["type"]} -->" if klass.nil?
-      klass.new(block, path_map: @path_map, child_renderer: child_renderer).to_markdown
+      klass.new(block, path_map: @path_map, child_renderer: child_renderer, asset_resolver: @asset_resolver).to_markdown
     end
 
     def render_group(group, depth:)
