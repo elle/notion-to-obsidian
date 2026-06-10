@@ -40,7 +40,9 @@ module NotionToObsidian
     private
 
     def sanitized_title
-      title.strip.gsub(Page::INVALID_FILENAME_CHARS, "_")
+      cleaned = title.strip.gsub(Page::INVALID_FILENAME_CHARS, "_")
+      return "Untitled" if cleaned.empty?
+      cleaned
     end
   end
 end

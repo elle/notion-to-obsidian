@@ -13,7 +13,7 @@ module NotionToObsidian
       end
 
       def caption_text
-        RichText.new(block_data["caption"], path_map: @path_map).to_markdown
+        RichText.new(block_data["caption"], path_map: @path_map).to_plain_text
       end
 
       def default_display_text

@@ -26,6 +26,11 @@ class TopLevelPageTest < Minitest::Test
     assert_equal "Recipes", page.folder_name
   end
 
+  def test_folder_name_defaults_to_Untitled_for_blank_title
+    page = NotionToObsidian::TopLevelPage.new(page_data(""), config: stub_config([]))
+    assert_equal "Untitled", page.folder_name
+  end
+
   def test_personal_returns_false_when_config_is_missing
     page = NotionToObsidian::TopLevelPage.new(page_data("Solo"))
     refute page.personal?

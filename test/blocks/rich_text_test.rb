@@ -88,6 +88,15 @@ class RichTextTest < Minitest::Test
     assert_equal "Important", rt.to_markdown
   end
 
+  def test_to_plain_text_strips_all_formatting_and_links
+    rt = NotionToObsidian::Blocks::RichText.new([
+      segment("Click "),
+      segment("here", link: "https://example.com"),
+      segment(" now", bold: true)
+    ])
+    assert_equal "Click here now", rt.to_plain_text
+  end
+
   private
 
   def page_mention(title, id:)

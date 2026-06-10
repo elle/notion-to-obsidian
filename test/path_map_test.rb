@@ -41,19 +41,28 @@ class PathMapTest < Minitest::Test
   end
 
   def test_lookup_disambiguates_colliding_siblings_with_id_suffix
-    first = NotionToObsidian::TopLevelPage.new(page_data("Chats", id: "11111111aaaaaaaaaaaaaaaaaaaaaaaa"))
-    second = NotionToObsidian::TopLevelPage.new(page_data("Chats", id: "22222222bbbbbbbbbbbbbbbbbbbbbbbb"))
+    first = NotionToObsidian::TopLevelPage.new(page_data("Chats", id: "aaaaaaaaaaaaaaaaaaaaaaaa11111111"))
+    second = NotionToObsidian::TopLevelPage.new(page_data("Chats", id: "bbbbbbbbbbbbbbbbbbbbbbbb22222222"))
     map = NotionToObsidian::PathMap.new([first, second])
     assert_equal "Chats", map.lookup(first.id)
     assert_equal "Chats-22222222", map.lookup(second.id)
   end
 
   def test_lookup_propagates_disambiguation_to_children
-    first = NotionToObsidian::TopLevelPage.new(page_data("Chats", id: "11111111aaaaaaaaaaaaaaaaaaaaaaaa"))
-    second = NotionToObsidian::TopLevelPage.new(page_data("Chats", id: "22222222bbbbbbbbbbbbbbbbbbbbbbbb"))
-    child_of_second = NotionToObsidian::ChildPage.new(child_page_data("Note", id: "child", parent: second.id))
+    first = NotionToObsidian::TopLevelPage.new(page_data("Chats", id: "aaaaaaaaaaaaaaaaaaaaaaaa11111111"))
+    second = NotionToObsidian::TopLevelPage.new(page_data("Chats", id: "bbbbbbbbbbbbbbbbbbbbbbbb22222222"))
+    child_of_second = NotionToObsidian::ChildPage.new(child_page_data("Note", id: "child-id", parent: second.id))
     map = NotionToObsidian::PathMap.new([first, second, child_of_second])
-    assert_equal "Chats-22222222/Note", map.lookup("child")
+    assert_equal "Chats-22222222/Note", map.lookup("child-id")
+  end
+
+  def test_lookup_disambiguates_using_random_tail_not_shared_workspace_prefix
+    # Notion ids share a workspace prefix; first-8-chars would collide where these
+    # last-8-chars do not.
+    first = NotionToObsidian::TopLevelPage.new(page_data("Form", id: "1c12b691-602d-81da-a723-ccfef21f8d9d"))
+    second = NotionToObsidian::TopLevelPage.new(page_data("Form", id: "1c12b691-602d-81bb-9e80-c44111d19dca"))
+    map = NotionToObsidian::PathMap.new([first, second])
+    refute_equal map.lookup(first.id), map.lookup(second.id)
   end
 
   private

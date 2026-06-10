@@ -10,6 +10,10 @@ module NotionToObsidian
         @segments.map { |segment| render_segment(segment) }.join
       end
 
+      def to_plain_text
+        @segments.map { |segment| segment["plain_text"].to_s }.join
+      end
+
       private
 
       def apply_outer_annotations(text, annotations)

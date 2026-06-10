@@ -27,7 +27,7 @@ module NotionToObsidian
 
     def disambiguate(base, obj)
       return base unless @used_paths.include?(base)
-      "#{base}-#{obj.id[0, 8]}"
+      "#{base}-#{obj.id[-8..]}"
     end
 
     def parent_of(obj)
