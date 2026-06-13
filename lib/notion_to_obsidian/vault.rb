@@ -1,3 +1,5 @@
+require "yaml"
+
 module NotionToObsidian
   class Vault
     def initialize(root:, client:, path_map:, renderer:)
@@ -55,12 +57,14 @@ module NotionToObsidian
     private
 
     def frontmatter(object)
-      [
-        "---",
-        "notion_id: #{object.id}",
-        "notion_url: https://www.notion.so/#{object.id.delete("-")}",
-        "---"
-      ].join("\n")
+      data = {
+        "notion_id" => object.id,
+        "notion_url" => "https://www.notion.so/#{object.id.delete("-")}"
+      }
+      if object.is_a?(NotionToObsidian::DatabaseRow)
+        data.merge!(PropertyExtractor.new(object.properties, path_map: @path_map).to_frontmatter_hash)
+      end
+      "#{YAML.dump(data, line_width: -1).rstrip}\n---"
     end
   end
 end

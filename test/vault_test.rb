@@ -38,6 +38,39 @@ class VaultTest < Minitest::Test
     end
   end
 
+  def test_export_page_writes_database_row_properties_as_frontmatter
+    Dir.mktmpdir do |root|
+      row = NotionToObsidian::DatabaseRow.new(
+        "id" => "row1",
+        "parent" => { "type" => "database_id", "database_id" => "db1" },
+        "properties" => {
+          "Name" => { "type" => "title", "title" => [{ "plain_text" => "Risotto" }] },
+          "Tags" => { "type" => "multi_select", "multi_select" => [{ "name" => "Dinner" }, { "name" => "Easy" }] },
+          "Time (hours)" => { "type" => "number", "number" => 0.5 }
+        }
+      )
+      client = stub_client("row1" => [])
+      path_map = stub_path_map("row1" => "Recipes/Risotto")
+      build_vault(root: root, client: client, path_map: path_map).export_page(row)
+      content = File.read(File.join(root, "Recipes/Risotto.md"))
+      assert_includes content, "Tags:\n- Dinner\n- Easy"
+      assert_includes content, "Time (hours): 0.5"
+    end
+  end
+
+  def test_export_page_omits_property_frontmatter_for_non_row_pages
+    Dir.mktmpdir do |root|
+      page = stub_page("page1", title: "P")
+      client = stub_client("page1" => [])
+      path_map = stub_path_map("page1" => "P")
+      build_vault(root: root, client: client, path_map: path_map).export_page(page)
+      content = File.read(File.join(root, "P.md"))
+      frontmatter = content.split(/^---$/)[1]
+      keys = frontmatter.lines.map { |l| l.split(":", 2).first&.strip }.compact.reject(&:empty?)
+      assert_equal %w[notion_id notion_url].sort, keys.sort
+    end
+  end
+
   def test_export_all_yields_progress
     Dir.mktmpdir do |root|
       pages = (1..3).map { |i| stub_page("p#{i}", title: "P#{i}") }
