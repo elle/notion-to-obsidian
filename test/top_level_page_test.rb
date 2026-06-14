@@ -3,7 +3,7 @@ require "test_helper"
 class TopLevelPageTest < Minitest::Test
   def test_folder_name_prefixes_personal_pages_with_elle
     page = NotionToObsidian::TopLevelPage.new(page_data("Adventures", id: "personal-id"), config: stub_config(["personal-id"]))
-    assert_equal "elle-Adventures", page.folder_name
+    assert_equal "personal-Adventures", page.folder_name
   end
 
   def test_folder_name_returns_unprefixed_title_for_non_personal_page

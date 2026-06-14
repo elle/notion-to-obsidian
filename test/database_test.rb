@@ -3,7 +3,7 @@ require "test_helper"
 class DatabaseTest < Minitest::Test
   def test_folder_name_prefixes_personal_databases
     db = NotionToObsidian::Database.new(database_data("Recipes", id: "my-db"), config: stub_config(["my-db"]))
-    assert_equal "elle-Recipes", db.folder_name
+    assert_equal "personal-Recipes", db.folder_name
   end
 
   def test_folder_name_returns_unprefixed_title_for_non_personal_database

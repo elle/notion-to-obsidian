@@ -4,7 +4,7 @@ class PathMapTest < Minitest::Test
   def test_lookup_applies_personal_prefix_at_workspace_root
     top = NotionToObsidian::TopLevelPage.new(page_data("Adventures", id: "top"), config: personal_config(["top"]))
     map = NotionToObsidian::PathMap.new([top])
-    assert_equal "elle-Adventures", map.lookup("top")
+    assert_equal "personal-Adventures", map.lookup("top")
   end
 
   def test_lookup_chains_child_pages_through_top_level_path

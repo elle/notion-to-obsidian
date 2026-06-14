@@ -1,6 +1,6 @@
 module NotionToObsidian
   class Database
-    PERSONAL_PREFIX = "elle-".freeze
+    PERSONAL_PREFIX = "personal-".freeze
 
     def initialize(data, config: nil)
       @data = data
